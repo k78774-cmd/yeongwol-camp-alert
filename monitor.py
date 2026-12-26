@@ -56,10 +56,6 @@ FACILITIES = {
     "카라반-5",
 }
 
-# 2026년 크리스마스: 금요일이지만 모든 기존 숙박시설을 추가 감시한다.
-# 일반데크는 동절기 미운영 시설로 기존처럼 제외한다.
-SPECIAL_WATCH_DATES = {"2026-12-25"}
-
 
 # ============================================================
 # 진단용 설정
@@ -179,19 +175,9 @@ def is_saturday(year, month, day):
     return date_obj.weekday() == 5
 
 
-def is_monitored_date(year, month, day, today=None):
-    """토요일은 기존대로 감시하고 특별 지정일은 해당 날짜까지만 감시한다."""
-    if is_saturday(year, month, day):
-        return True
-
-    date_string = f"{year:04d}-{month:02d}-{day:02d}"
-    if date_string not in SPECIAL_WATCH_DATES:
-        return False
-
-    if today is None:
-        today = datetime.now(timezone(timedelta(hours=9))).date()
-
-    return datetime(year, month, day).date() >= today
+def is_monitored_date(year, month, day):
+    """매주 토요일만 감시한다."""
+    return is_saturday(year, month, day)
 
 
 # ============================================================
@@ -878,7 +864,7 @@ def main():
     print("=" * 70)
 
     print(
-        "조건 : 매주 토요일 + 2026-12-25 Telegram 알림"
+        "조건 : 토요일만 Telegram 알림"
     )
 
     print(
@@ -1094,7 +1080,7 @@ def main():
             message_lines.append("")
 
         message_lines.append(
-            "매주 토요일 + 2026-12-25 특별 감시"
+            "토요일만 알림"
         )
 
         message_lines.append(
